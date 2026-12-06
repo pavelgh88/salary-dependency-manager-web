@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="toolbar">
+  <form method="post" action="/positions" class="inline">
+    <input name="name" placeholder="Назва посади" required>
+    <button>Додати посаду</button>
+  </form>
+
+  <div class="files">
+    <a class="button" href="/export">Зберегти (csv)</a>
+    <form method="post" action="/import" enctype="multipart/form-data" class="inline">
+      <input type="file" name="file" accept=".csv" required>
+      <button>Завантажити</button>
+    </form>
+  </div>
+</section>
+
+{% if rows %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2">Посада</th>
+      {% for level in range(1, 5) %}<th colspan="3">Рівень {{ level }}</th>{% endfor %}
+      <th rowspan="2"></th>
+    </tr>
+    <tr>
+      {% for level in range(1, 5) %}<th>ЗП</th><th>Бонус</th><th>Сума</th>{% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td class="name"><a href="/positions/{{ row.name | urlencode }}/rules">{{ row.name }}</a></td>
+      {% for l in row.levels %}
+        <td>{{ l.salary | money }}</td><td>{{ l.bonus | money }}</td><td class="total">{{ l.total | money }}</td>
+      {% endfor %}
+      <td>
+        <form method="post" action="/positions/{{ row.name | urlencode }}/delete"
+              onsubmit="return confirm('Видалити посаду {{ row.name }}?')">
+          <button class="danger">Видалити</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="hint">Щоб задати зарплату або залежності, натисніть на назву посади.</p>
+{% else %}
+<p class="empty">Посад поки немає. Додайте першу або завантажте збережений csv.</p>
+{% endif %}
+{% endblock %}

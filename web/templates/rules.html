@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Правила: {{ name }}{% endblock %}
+{% block content %}
+<h1>Правила для посади «{{ name }}»</h1>
+<p class="hint">
+  Якщо рівень ні від кого не залежить, поставте «—» і впишіть зарплату у формулу, наприклад <code>30000</code>.
+  Інакше у формулі можна використовувати <code>S</code> (зарплата) і <code>B</code> (бонус) рівня, від якого рахуємо:
+  <code>S*1.1</code>, <code>B+500</code>.
+</p>
+
+<form method="post">
+  <table class="rules">
+    <thead>
+      <tr><th>Рівень</th><th>Від якої посади</th><th>Від якого рівня</th><th>Формула ЗП</th><th>Формула бонусу</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rules %}
+      <tr>
+        <td>{{ r.level }}</td>
+        <td>
+          <select name="from_position_{{ r.level }}">
+            <option value="" {% if not r.from_position %}selected{% endif %}>—</option>
+            {% for p in positions %}
+            <option value="{{ p }}" {% if p == r.from_position %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td>
+          <select name="from_level_{{ r.level }}">
+            <option value="" {% if not r.from_level %}selected{% endif %}>—</option>
+            {% for l in levels %}
+            <option value="{{ l }}" {% if l == r.from_level %}selected{% endif %}>{{ l }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td><input name="formula_salary_{{ r.level }}" value="{{ r.formula_salary }}"></td>
+        <td><input name="formula_bonus_{{ r.level }}" value="{{ r.formula_bonus }}"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="actions">
+    <button>Зберегти правила</button>
+    <a href="/">Назад</a>
+  </div>
+</form>
+{% endblock %}
